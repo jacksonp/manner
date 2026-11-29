@@ -92,34 +92,42 @@ class PS implements Template
      */
     public static function appendPic(Element $parentNode, array $lines): void
     {
-        // Aborted attempt to fix rcsfile.5 diagram
-//        if (count($lines) > 0 && $lines[0] === '.nf') {
-//            array_shift($lines);
-//        }
-//
-//        $man = Man::instance();
-//        for ($i = 0; $i < count($lines); ++$i) {
-//            $lines[$i] = $man->applyAllReplacements($lines[$i]);
-//        }
-
         $picString = implode(PHP_EOL, $lines);
 
-        $tmpFileName    = tempnam('/tmp', 'pic-');
-        $tmpSVGFileName = $tmpFileName . '.svg';
+        $tmpFileName      = tempnam('/tmp', 'pic-');
+        $tmpSVGFileName   = $tmpFileName . '.svg';
+        $tmpErrorFileName = $tmpFileName . '.err';
 
         file_put_contents($tmpFileName, '.PS' . PHP_EOL . $picString . PHP_EOL . '.PE' . PHP_EOL);
 
         exec(
-          'pic2plot --font-size 0.0125 --bg-color none -T svg ' . $tmpFileName . ' > ' . $tmpSVGFileName,
+          'pic2plot --font-size 0.0125 --bg-color none -T svg ' . $tmpFileName . ' > ' . $tmpSVGFileName
+          . ' 2> ' . $tmpErrorFileName,
           $output,
           $returnVar
         );
+        if (is_file($tmpErrorFileName)) {
+            $pic2plotError = trim(file_get_contents($tmpErrorFileName) ?: '');
+            unlink($tmpErrorFileName);
+        } else {
+            $pic2plotError = '';
+        }
 
         if ($returnVar !== 0) {
             // See e.g. pt_astree.n
             $newLines = array_map(fn(string $s): string => str_replace('\\&', '', $s), $lines);
 
-            Roff::parse($parentNode, $newLines);
+            try {
+                Roff::parse($parentNode, $newLines);
+            } catch (\Throwable $fallbackError) {
+                $errorMessage = 'Failed to render Pic input with pic2plot';
+                if ($pic2plotError !== '') {
+                    $errorMessage .= ':' . PHP_EOL . $pic2plotError;
+                }
+                $errorMessage .= PHP_EOL . 'Roff fallback failed: ' . $fallbackError->getMessage();
+
+                throw new Exception($errorMessage, 0, $fallbackError);
+            }
 
             return;
         }
