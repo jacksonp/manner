@@ -215,17 +215,6 @@ class DL
         return $ul;
     }
 
-    /**
-     * @throws Throwable
-     */
-    public static function CreateULs(XPath $xpath): void
-    {
-        $dls = $xpath->query('//h:dl');
-        foreach ($dls as $dl) {
-            self::MaybeChangeToUL($dl);
-        }
-    }
-
     public static function CreateOLs(XPath $xpath): void
     {
         $dls = $xpath->query('//h:dl');
