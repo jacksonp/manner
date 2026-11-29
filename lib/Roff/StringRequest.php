@@ -71,38 +71,28 @@ ROFF]      = 'þ';
         $known['o   . .  o'] = 'ö';
         $known['u   . .  u'] = 'ü';
 
+        $known[<<<'ROFF'
+' \k: \'\h"|0u"
+ROFF] = "\u{0301}";
+        $known[<<<'ROFF'
+` \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\`\h'|\\n:u'
+ROFF] = "\u{0300}";
+        $known[<<<'ROFF'
+^ \\k:\h'-(\\n(.wu*10/11-((1u-(0u%2u))*.13m))'^\h'|\\n:u'
+ROFF] = "\u{0302}";
+        $known[<<<'ROFF'
+, \\k:\h'-(\\n(.wu*8/10)',\h'|\\n:u'
+ROFF] = "\u{0327}";
+        $known[<<<'ROFF'
+~ \\k:\h'-(\\n(.wu-((1u-(0u%2u))*.13m)-.1m)'~\h'|\\n:u'
+ROFF] = "\u{0303}";
+        $known[<<<'ROFF'
+/ \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\(sl\h'|\\n:u'
+ROFF] = "\u{0338}";
+
         if (array_key_exists($request['raw_arg_string'], $known)) {
             $man->addString($request['arguments'][0], $known[$request['raw_arg_string']]);
 
-            return;
-        }
-
-        // Skippable ones: see e.g. a2ping.1
-        $skippable = [];
-        // TODO: for the following accents, we could conceivably look at the preceding character and replace it with the
-        //       accented version
-        // perl5120delta.1 this would add and acute accent on preceding char
-        $skippable[] = <<<'ROFF'
-' \k: \'\h"|0u"
-ROFF;
-        $skippable[] = <<<'ROFF'
-` \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\`\h'|\\n:u'
-ROFF;
-        $skippable[] = <<<'ROFF'
-^ \\k:\h'-(\\n(.wu*10/11-((1u-(0u%2u))*.13m))'^\h'|\\n:u'
-ROFF;
-        $skippable[] = <<<'ROFF'
-, \\k:\h'-(\\n(.wu*8/10)',\h'|\\n:u'
-ROFF;
-        // perl5100delta.1 this would add the tilde on an existing n to create an ñ
-        $skippable[] = <<<'ROFF'
-~ \\k:\h'-(\\n(.wu-((1u-(0u%2u))*.13m)-.1m)'~\h'|\\n:u'
-ROFF;
-        $skippable[] = <<<'ROFF'
-/ \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\(sl\h'|\\n:u'
-ROFF;
-
-        if (in_array($request['raw_arg_string'], $skippable)) {
             return;
         }
 
