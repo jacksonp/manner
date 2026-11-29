@@ -39,53 +39,42 @@ class StringRequest implements Template
 C+ C\v'-.1v'\h'-1p'+\h'-1p'+\v'.1v'\h'-1p'
 ROFF] = 'C++';
 
-        /*
-        $known['ð'] = <<<'ROFF'
-d- \h'0'\(pd\h'-\w'~'u'\v'-.25m'\f2\(hy\fP\v'.25m'\h'-0'
-ROFF;
-        $known['Ð'] = <<<'ROFF'
-D- D\\k:\h'-\w'D'u'\v'-.11m'\z\(hy\v'.11m'\h'|\\n:u'
-ROFF;
-        $known['Þ'] = <<<'ROFF'
-th \f1\v'.3m'I\v'-.3m'\h'-(\w'I'u*2/3)'o\fP
-ROFF;
-        $known['þ'] = <<<'ROFF'
-Th \f1I\h'-\w'I'u*3/5'\v'-.3m'o\v'.3m'\fP
-ROFF;
-        */
         $known[<<<'ROFF'
 d- d\h'-1'\(ga
-ROFF]                              = 'ð';
+ROFF] = 'ð';
+
         $known[<<<'ROFF'
 D- D\h'-1'\(hy
 ROFF] = 'Ð';
+
         $known[<<<'ROFF'
 th \o'bp'
-ROFF]      = 'Þ';
+ROFF] = 'Þ';
+
         $known[<<<'ROFF'
 Th \o'LP'
-ROFF]      = 'þ';
-
-        //dv2dt.1
-        $known['Xe X  E  T'] = 'XeT';
-        $known['o   . .  o'] = 'ö';
-        $known['u   . .  u'] = 'ü';
+ROFF] = 'þ';
 
         $known[<<<'ROFF'
 ' \k: \'\h"|0u"
 ROFF] = "\u{0301}";
+
         $known[<<<'ROFF'
 ` \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\`\h'|\\n:u'
 ROFF] = "\u{0300}";
+
         $known[<<<'ROFF'
 ^ \\k:\h'-(\\n(.wu*10/11-((1u-(0u%2u))*.13m))'^\h'|\\n:u'
 ROFF] = "\u{0302}";
+
         $known[<<<'ROFF'
 , \\k:\h'-(\\n(.wu*8/10)',\h'|\\n:u'
 ROFF] = "\u{0327}";
+
         $known[<<<'ROFF'
 ~ \\k:\h'-(\\n(.wu-((1u-(0u%2u))*.13m)-.1m)'~\h'|\\n:u'
 ROFF] = "\u{0303}";
+
         $known[<<<'ROFF'
 / \\k:\h'-(\\n(.wu*8/10-((1u-(0u%2u))*.13m))'\(sl\h'|\\n:u'
 ROFF] = "\u{0338}";
@@ -106,11 +95,6 @@ ROFF] = "\u{0338}";
         if (mb_substr($requestVal, 0, 1) === '"') {
             $requestVal = mb_substr($requestVal, 1);
         }
-
-//        var_dump($newRequest);
-//        var_dump($matches[2]);
-//        var_dump($requestVal);
-//        echo '----------------------', PHP_EOL;
 
         // Q and U are special cases for when replacement is in a macro argument, which are separated by double
         // quotes and otherwise get messed up.
