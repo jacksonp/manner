@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace Manner\Massage;
 
 use Dom\Element;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\Blocks;
 use Manner\DOM;
@@ -32,12 +32,12 @@ class Remap
 {
 
     /**
-     * @param XPath $xpath
+     * @param HTMLDocument $dom
      * @throws Exception
      */
-    public static function doAll(XPath $xpath): void
+    public static function doAll(HTMLDocument $dom): void
     {
-        $divs = $xpath->query('//h:div[@remap]');
+        $divs = $dom->querySelectorAll('div[remap]');
         /** @var Element $div */
         /** @var Element $p */
         foreach ($divs as $div) {

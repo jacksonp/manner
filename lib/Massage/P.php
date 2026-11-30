@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace Manner\Massage;
 
 use Dom\Element;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\DOM;
 use Manner\Indentation;
@@ -31,9 +31,9 @@ use Manner\Node;
 class P
 {
 
-    public static function removeEmpty(XPath $xpath): void
+    public static function removeEmpty(HTMLDocument $dom): void
     {
-        $ps = $xpath->query('//h:p');
+        $ps = $dom->querySelectorAll('p');
         foreach ($ps as $p) {
             if (!$p->firstChild || mb_trim($p->textContent) === '') {
                 $p->parentNode->removeChild($p);

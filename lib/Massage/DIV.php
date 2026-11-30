@@ -22,8 +22,8 @@ declare(strict_types=1);
 namespace Manner\Massage;
 
 use Dom\Element;
+use Dom\HTMLDocument;
 use Throwable;
-use Dom\XPath;
 use Exception;
 use Manner\DOM;
 use Manner\Indentation;
@@ -35,9 +35,9 @@ class DIV
     /**
      * @throws Exception
      */
-    public static function removeDIVsWithSingleChild(XPath $xpath): void
+    public static function removeDIVsWithSingleChild(HTMLDocument $dom): void
     {
-        $divs = $xpath->query('//h:div');
+        $divs = $dom->querySelectorAll('div');
         foreach ($divs as $div) {
             if (DOM::isTag($div->firstChild, ['pre'])) {
                 self::removeDIVWithSingleChild($div);

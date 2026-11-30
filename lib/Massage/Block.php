@@ -23,7 +23,7 @@ namespace Manner\Massage;
 
 use Dom\Element;
 use Throwable;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Manner\DOM;
 use Manner\Node;
 
@@ -125,11 +125,11 @@ class Block
         }
     }
 
-    public static function coalesceAdjacentChildren(XPath $xpath): void
+    public static function coalesceAdjacentChildren(HTMLDocument $dom): void
     {
         $tagsToMerge = ['ul'];
 
-        $ulParents = $xpath->query('//h:section | //h:dd | //h:li | //h:td | //h:div');
+        $ulParents = $dom->querySelectorAll('section, dd, li, td, div');
 
         foreach ($ulParents as $ulParent) {
             $child = $ulParent->firstChild;

@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace Manner;
 
 use Dom\HTMLDocument;
-use Dom\XPath;
 use Exception;
 
 class Manner
@@ -44,20 +43,18 @@ class Manner
 
         $strippedLines = Preprocessor::strip($fileLines);
         Roff::parse($manPageContainer, $strippedLines);
-        $xpath = new XPath($dom);
-        $xpath->registerNamespace('h', 'http://www.w3.org/1999/xhtml');
-        Massage\Body::trimNodesBeforeH1($xpath);
-        Massage\P::removeEmpty($xpath);
-        Massage\DL::mergeAdjacentAndConvertLoneDD($xpath);
-        Massage\Remap::doAll($xpath);
-        Massage\Indents::recalculate($xpath);
-        Massage\DIV::removeDIVsWithSingleChild($xpath);
+        Massage\Body::trimNodesBeforeH1($dom);
+        Massage\P::removeEmpty($dom);
+        Massage\DL::mergeAdjacentAndConvertLoneDD($dom);
+        Massage\Remap::doAll($dom);
+        Massage\Indents::recalculate($dom);
+        Massage\DIV::removeDIVsWithSingleChild($dom);
         DOM::massage($manPageContainer);
-        Massage\Tidy::doAll($xpath);
-        Massage\DL::checkPrecedingNodes($xpath);
-        Massage\Tidy::indentAttributeToClass($xpath);
-        Massage\Block::coalesceAdjacentChildren($xpath);
-        Massage\DL::CreateOLs($xpath);
+        Massage\Tidy::doAll($dom);
+        Massage\DL::checkPrecedingNodes($dom);
+        Massage\Tidy::indentAttributeToClass($dom);
+        Massage\Block::coalesceAdjacentChildren($dom);
+        Massage\DL::CreateOLs($dom);
 
         return $dom;
     }

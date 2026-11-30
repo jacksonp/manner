@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace Manner\Massage;
 
 use Dom\Element;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\DOM;
 use Manner\Indentation;
@@ -32,22 +32,22 @@ class Tidy
 {
 
     /**
-     * @param XPath $xpath
+     * @param HTMLDocument $dom
      * @throws Exception
      */
-    public static function doAll(XPath $xpath): void
+    public static function doAll(HTMLDocument $dom): void
     {
         /** @var Element $el */
 
         // NB: we do not want <dd>s here:
-        $els = $xpath->query(
-          '//h:div[starts-with(@indent, "-")] | //h:p[starts-with(@indent, "-")] | //h:pre[starts-with(@indent, "-")] | //h:ul[starts-with(@indent, "-")] | //h:dl[starts-with(@indent, "-")] | //h:table[starts-with(@indent, "-")]'
+        $els = $dom->querySelectorAll(
+          'div[indent^="-"], p[indent^="-"], pre[indent^="-"], ul[indent^="-"], dl[indent^="-"], table[indent^="-"]'
         );
         foreach ($els as $el) {
             Indentation::popOut($el);
         }
 
-        $divs = $xpath->query('//h:div');
+        $divs = $dom->querySelectorAll('div');
         foreach ($divs as $el) {
             $oneChild = $el->childNodes->length === 1;
 
@@ -75,41 +75,41 @@ class Tidy
         }
 
 
-        DL::mergeAdjacentAndConvertLoneDD($xpath);
+        DL::mergeAdjacentAndConvertLoneDD($dom);
 
-        Node::removeAttributeAll($xpath->query('//h:dd[@indent]'), 'indent');
+        Node::removeAttributeAll($dom->querySelectorAll('dd[indent]'), 'indent');
 
-        $ps = $xpath->query('//h:p');
+        $ps = $dom->querySelectorAll('p');
         foreach ($ps as $p) {
             P::tidy($p);
         }
 
         // NB: can't really do the same for <dd>s they need the inner <p> to have some sanity in how they are rendered.
-        $els = $xpath->query('//h:ul | //h:ol');
+        $els = $dom->querySelectorAll('ul, ol');
         foreach ($els as $el) {
             HTMLList::removeLonePs($el);
         }
 
-        $els = $xpath->query('//h:li');
+        $els = $dom->querySelectorAll('li');
         foreach ($els as $el) {
             LI::tidy($el);
         }
 
-        $els = $xpath->query('//h:dt');
+        $els = $dom->querySelectorAll('dt');
         foreach ($els as $el) {
             DT::tidy($el);
         }
 
-        $els = $xpath->query('//h:pre');
+        $els = $dom->querySelectorAll('pre');
         foreach ($els as $el) {
             PRE::tidy($el);
         }
     }
 
-    public static function indentAttributeToClass(XPath $xpath): void
+    public static function indentAttributeToClass(HTMLDocument $dom): void
     {
-        $els = $xpath->query(
-          '//h:div[@indent] | //h:p[@indent] | //h:dl[@indent] | //h:dt[@indent] | //h:pre[@indent] | //h:ul[@indent] | //h:ol[@indent] | //h:table[@indent]'
+        $els = $dom->querySelectorAll(
+          'div[indent], p[indent], dl[indent], dt[indent], pre[indent], ul[indent], ol[indent], table[indent]'
         );
         foreach ($els as $el) {
             if (DOM::isTag($el, ['ul', 'ol'])) {
@@ -126,7 +126,7 @@ class Tidy
                 }
             }
         }
-        $els = $xpath->query('//h:p[@implicit]');
+        $els = $dom->querySelectorAll('p[implicit]');
         foreach ($els as $el) {
             $el->removeAttribute('implicit');
         }

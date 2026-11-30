@@ -23,7 +23,7 @@ namespace Manner\Massage;
 
 use Dom\Element;
 use Throwable;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\DOM;
 use Manner\Indentation;
@@ -32,12 +32,12 @@ class DL
 {
 
     /**
-     * @param XPath $xpath
+     * @param HTMLDocument $dom
      * @throws Exception
      */
-    public static function mergeAdjacentAndConvertLoneDD(XPath $xpath): void
+    public static function mergeAdjacentAndConvertLoneDD(HTMLDocument $dom): void
     {
-        $dls = $xpath->query('//h:dl');
+        $dls = $dom->querySelectorAll('dl');
         foreach ($dls as $dl) {
             while (DOM::isTag($dl->nextSibling, 'dl') && Indentation::isSame($dl, $dl->nextSibling)) {
                 DOM::extractContents($dl, $dl->nextSibling);
@@ -57,9 +57,9 @@ class DL
     /**
      * @throws Throwable
      */
-    public static function checkPrecedingNodes(XPath $xpath): void
+    public static function checkPrecedingNodes(HTMLDocument $dom): void
     {
-        $dls = $xpath->query('//h:dl');
+        $dls = $dom->querySelectorAll('dl');
         foreach ($dls as $dl) {
             if (!$dl->previousSibling || !$dl->previousSibling->previousSibling) {
                 continue;
@@ -215,9 +215,9 @@ class DL
         return $ul;
     }
 
-    public static function CreateOLs(XPath $xpath): void
+    public static function CreateOLs(HTMLDocument $dom): void
     {
-        $dls = $xpath->query('//h:dl');
+        $dls = $dom->querySelectorAll('dl');
         foreach ($dls as $dl) {
             $i  = 1;
             $dt = $dl->firstChild;
@@ -237,7 +237,12 @@ class DL
                 // If we get here, <dl> should be an <ol>
                 $ol = $dl->ownerDocument->createElement('ol');
                 $dl->parentNode->insertBefore($ol, $dl);
-                $dds = $xpath->query('./h:dd', $dl);
+                $dds = [];
+                foreach ($dl->childNodes as $child) {
+                    if (DOM::isTag($child, 'dd')) {
+                        $dds[] = $child;
+                    }
+                }
                 foreach ($dds as $dd) {
                     $li = $dd->ownerDocument->createElement('li');
                     $ol->appendChild($li);

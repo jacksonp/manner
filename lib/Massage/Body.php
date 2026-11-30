@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace Manner\Massage;
 
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\DOM;
 
@@ -29,12 +29,12 @@ class Body
 {
 
     /**
-     * @param XPath $xpath
+     * @param HTMLDocument $dom
      * @throws Exception
      */
-    public static function trimNodesBeforeH1(XPath $xpath): void
+    public static function trimNodesBeforeH1(HTMLDocument $dom): void
     {
-        $bodies = $xpath->document->querySelectorAll('body');
+        $bodies = $dom->querySelectorAll('body');
         if ($bodies->length !== 1) {
             throw new Exception('Found more than one body');
         }

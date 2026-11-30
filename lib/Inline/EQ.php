@@ -23,7 +23,6 @@ namespace Manner\Inline;
 
 use Dom\HTMLDocument;
 use Dom\Element;
-use Dom\XPath;
 use Exception;
 use Manner\Block\Template;
 use Manner\Block\Text;
@@ -129,15 +128,21 @@ class EQ implements Template
         }
 //        $mathNode->setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
 //        $mathNode->setAttribute('display', 'inline');
-        $xpath   = new XPath($mathDoc);
-        $xpath->registerNamespace('m', 'http://www.w3.org/1998/Math/MathML');
-        $mErrors = $xpath->query('//m:merror');
-        foreach ($mErrors as $mError) {
-            Node::remove($mError, false);
-        }
+        self::removeMathErrors($mathDoc);
 
         $mathNode = $parentNode->ownerDocument->importNode($mathNode, true);
         $parentNode->appendChild($mathNode);
+    }
+
+    public static function removeMathErrors(HTMLDocument $mathDoc): void
+    {
+        $mErrors = [];
+        foreach ($mathDoc->getElementsByTagNameNS('http://www.w3.org/1998/Math/MathML', 'merror') as $mError) {
+            $mErrors[] = $mError;
+        }
+        foreach ($mErrors as $mError) {
+            Node::remove($mError, false);
+        }
     }
 
 }

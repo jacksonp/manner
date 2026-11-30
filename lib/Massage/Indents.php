@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace Manner\Massage;
 
 use Dom\Document;
-use Dom\XPath;
+use Dom\HTMLDocument;
 use Exception;
 use Manner\DOM;
 use Manner\Indentation;
@@ -32,12 +32,12 @@ class Indents
 {
 
     /**
-     * @param XPath $xpath
+     * @param HTMLDocument $dom
      * @throws Exception
      */
-    public static function recalculate(XPath $xpath): void
+    public static function recalculate(HTMLDocument $dom): void
     {
-        $divs = $xpath->query('//h:div[@left-margin="0"]');
+        $divs = $dom->querySelectorAll('div[left-margin="0"]');
         foreach ($divs as $div) {
             // See tests/warnquota.conf.5
             if (DOM::isTag($div->previousSibling, 'p') && DOM::isTag($div->firstChild, 'p')) {
@@ -48,7 +48,7 @@ class Indents
             Node::remove($div);
         }
 
-        $divs = $xpath->query('//h:div[@left-margin]');
+        $divs = $dom->querySelectorAll('div[left-margin]');
         foreach ($divs as $div) {
             $leftMargin = (int)$div->getAttribute('left-margin');
 
