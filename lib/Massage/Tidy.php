@@ -41,7 +41,7 @@ class Tidy
 
         // NB: we do not want <dd>s here:
         $els = $xpath->query(
-          '//h:div[starts-with(@indent, "-")] | //h:p[starts-with(@indent, "-")] | //h:pre[starts-with(@indent, "-")] | //h:ul[starts-with(@indent, "-")] | //h:dl[starts-with(@indent, "-")] | //table[starts-with(@indent, "-")]'
+          '//h:div[starts-with(@indent, "-")] | //h:p[starts-with(@indent, "-")] | //h:pre[starts-with(@indent, "-")] | //h:ul[starts-with(@indent, "-")] | //h:dl[starts-with(@indent, "-")] | //h:table[starts-with(@indent, "-")]'
         );
         foreach ($els as $el) {
             Indentation::popOut($el);
@@ -109,7 +109,7 @@ class Tidy
     public static function indentAttributeToClass(XPath $xpath): void
     {
         $els = $xpath->query(
-          '//h:div[@indent] | //h:p[@indent] | //h:dl[@indent] | //h:dt[@indent] | //h:pre[@indent] | //h:ul[@indent] | //h:ol[@indent] | //table[@indent]'
+          '//h:div[@indent] | //h:p[@indent] | //h:dl[@indent] | //h:dt[@indent] | //h:pre[@indent] | //h:ul[@indent] | //h:ol[@indent] | //h:table[@indent]'
         );
         foreach ($els as $el) {
             if (DOM::isTag($el, ['ul', 'ol'])) {
